@@ -1,0 +1,61 @@
+<!-- file: public/gacha/index.html -->
+
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>今日のIPAを選ぶ</title>
+  <meta name="description" content="公開中のIPAから、今の気分で1本選べるページです。" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body data-image-base="/api/images/">
+  <header class="shell-header">
+    <div class="container shell-header-inner">
+      <div class="header-copy">
+        <p class="hero-kicker">TODAY'S PICK</p>
+        <h1 class="page-title">今日のIPAを選ぶ</h1>
+        <p class="page-subtitle">
+          どれにするか迷ったときは、公開中のIPAから1本選べます。
+        </p>
+      </div>
+      <nav class="header-actions">
+        <a class="btn ghost" href="/">トップ</a>
+        <a class="btn ghost" href="/beers/">一覧</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-shell container">
+    <section class="hero-panel hero-panel-simple">
+      <div class="hero-copy">
+        <p class="eyebrow">Today’s pick</p>
+        <h2>迷ったら、ここから。</h2>
+        <p>
+          公開中のIPAの中から、今飲みたくなる1本をランダムに表示します。
+        </p>
+
+        <div class="hero-actions">
+          <button id="draw-gacha" class="btn primary" type="button">1本選ぶ</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel panel-span-12">
+      <div class="panel-head">
+        <div>
+          <p class="section-label">Result</p>
+          <h3>選ばれた1本</h3>
+        </div>
+      </div>
+
+      <div id="gacha-result" class="empty-state">
+        ボタンを押すと、ここにおすすめの1本が表示されます。
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/gacha.js"></script>
+</body>
+</html>

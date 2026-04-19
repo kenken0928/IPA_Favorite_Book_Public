@@ -1,0 +1,167 @@
+<!-- file: public/admin/beers/index.html -->
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>管理一覧</title>
+  <meta name="description" content="IPA図鑑 管理一覧" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body data-image-base="/api/images/">
+  <header class="shell-header">
+    <div class="container shell-header-inner">
+      <div>
+        <p class="hero-kicker">Admin beers</p>
+        <h1 class="page-title">登録済みIPAの管理一覧</h1>
+        <p class="page-subtitle">公開・非公開、ガチャ対象、編集、削除をここから行います。</p>
+      </div>
+      <nav class="header-actions">
+        <a class="btn ghost" href="/admin/">管理トップ</a>
+        <a class="btn primary" href="/admin/beers/new/">新規登録</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-shell container">
+    <section class="panel panel-span-12">
+      <div class="panel-head panel-head-wrap">
+        <div>
+          <p class="section-label">Filter</p>
+          <h3>絞り込み</h3>
+        </div>
+      </div>
+
+      <form id="admin-filter-form" class="form-grid">
+        <div class="form-field">
+          <label for="admin-q">キーワード</label>
+          <input id="admin-q" name="q" type="text" placeholder="銘柄名 / ブルワリー" />
+        </div>
+        <div class="form-field">
+          <label for="admin-visibility">公開状態</label>
+          <select id="admin-visibility" name="visibility">
+            <option value="">すべて</option>
+            <option value="public">公開のみ</option>
+            <option value="private">非公開のみ</option>
+          </select>
+        </div>
+        <div class="form-field form-span-2">
+          <div class="form-actions">
+            <button class="btn primary" type="submit">反映する</button>
+            <button class="btn ghost" type="button" id="admin-filter-reset">リセット</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel panel-span-12">
+      <div class="panel-head">
+        <div>
+          <p class="section-label">Manage list</p>
+          <h3>管理テーブル</h3>
+        </div>
+        <div class="muted" id="admin-list-count">-- 件</div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>銘柄</th>
+              <th>ブルワリー</th>
+              <th>スタイル</th>
+              <th>公開</th>
+              <th>ガチャ</th>
+              <th>評価</th>
+              <th>更新日時</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="admin-table-body">
+            <tr>
+              <td colspan="8" class="empty-cell">読み込み中...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script>
+    async function loadAdminList(params = new URLSearchParams()) {
+      const body = document.getElementById('admin-table-body');
+      const count = document.getElementById('admin-list-count');
+      body.innerHTML = '<tr><td colspan="8" class="empty-cell">読み込み中...</td></tr>';
+
+      try {
+        const data = await window.app.fetchJSON('/api/admin/beers?' + params.toString());
+        const items = data.items || [];
+        count.textContent = `${items.length} 件`;
+
+        if (!items.length) {
+          body.innerHTML = '<tr><td colspan="8" class="empty-cell">該当データがありません。</td></tr>';
+          return;
+        }
+
+        body.innerHTML = items.map((item) => {
+          const isPublic = Number(item.is_public) === 1;
+          const isGacha = Number(item.is_gacha_enabled) === 1;
+          return `
+            <tr>
+              <td><div class="cell-title">${window.app.escapeHTML(item.name || '')}</div></td>
+              <td>${window.app.escapeHTML(item.brewery || '-')}</td>
+              <td>${window.app.escapeHTML(item.style || '-')}</td>
+              <td><span class="pill ${isPublic ? 'pill-open' : 'pill-close'}">${isPublic ? '公開' : '非公開'}</span></td>
+              <td><span class="pill ${isGacha ? 'pill-open' : 'pill-neutral'}">${isGacha ? '対象' : '対象外'}</span></td>
+              <td>${item.overall_rating ?? '-'}</td>
+              <td>${window.app.formatDateTime(item.updated_at)}</td>
+              <td>
+                <div class="table-actions">
+                  <a class="btn ghost btn-sm" href="/admin/beers/${encodeURIComponent(item.id)}/edit">編集</a>
+                  <button class="btn danger btn-sm" type="button" data-delete-id="${window.app.escapeHTML(item.id)}">削除</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        body.querySelectorAll('[data-delete-id]').forEach((button) => {
+          button.addEventListener('click', async () => {
+            const id = button.getAttribute('data-delete-id');
+            if (!confirm('このIPAを削除します。画像も削除されます。よろしいですか？')) {
+              return;
+            }
+
+            try {
+              await window.app.fetchJSON(`/api/admin/beers/${encodeURIComponent(id)}`, { method: 'DELETE' });
+              await loadAdminList(params);
+            } catch (error) {
+              alert(error.message || '削除に失敗しました。');
+            }
+          });
+        });
+      } catch (error) {
+        console.error(error);
+        body.innerHTML = `<tr><td colspan="8" class="empty-cell">${window.app.escapeHTML(error.message || '取得失敗')}</td></tr>`;
+      }
+    }
+
+    const filterForm = document.getElementById('admin-filter-form');
+    const resetButton = document.getElementById('admin-filter-reset');
+
+    filterForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const params = new URLSearchParams(new FormData(filterForm));
+      await loadAdminList(params);
+    });
+
+    resetButton.addEventListener('click', async () => {
+      filterForm.reset();
+      await loadAdminList();
+    });
+
+    loadAdminList();
+  </script>
+</body>
+</html>

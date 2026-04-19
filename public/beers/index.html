@@ -1,0 +1,88 @@
+<!-- file: public/beers/index.html -->
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPA一覧</title>
+  <meta name="description" content="IPA一覧ページ" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body data-image-base="/api/images/">
+  <header class="shell-header">
+    <div class="container shell-header-inner">
+      <div>
+        <p class="hero-kicker">Beer catalog</p>
+        <h1 class="page-title">IPA一覧</h1>
+        <p class="page-subtitle">公開中のIPAを検索・絞り込み・閲覧できます。</p>
+      </div>
+      <nav class="header-actions">
+        <a class="btn ghost" href="/">トップ</a>
+        <a class="btn primary" href="/gacha/">くじ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-shell container">
+    <section class="panel panel-span-12">
+      <div class="panel-head panel-head-wrap">
+        <div>
+          <p class="section-label">Search & filter</p>
+          <h3>検索・絞り込み</h3>
+        </div>
+      </div>
+
+      <form id="search-form" class="form-grid">
+        <div class="form-field">
+          <label for="q">キーワード</label>
+          <input id="q" name="q" type="text" placeholder="銘柄名 / ブルワリー / メモ" />
+        </div>
+
+        <div class="form-field">
+          <label for="style">スタイル</label>
+          <input id="style" name="style" type="text" placeholder="West Coast IPA など" />
+        </div>
+
+        <div class="form-field">
+          <label for="minRating">総合評価 以上</label>
+          <select id="minRating" name="minRating">
+            <option value="">指定なし</option>
+            <option value="1">1以上</option>
+            <option value="2">2以上</option>
+            <option value="3">3以上</option>
+            <option value="4">4以上</option>
+            <option value="5">5以上</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="tag">香りタグ</label>
+          <input id="tag" name="tag" type="text" placeholder="citrus, pine など" />
+        </div>
+
+        <div class="form-field form-span-2">
+          <div class="form-actions">
+            <button class="btn primary" type="submit">検索する</button>
+            <button class="btn ghost" type="button" id="reset-filters">リセット</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel panel-span-12">
+      <div class="panel-head">
+        <div>
+          <p class="section-label">Public items</p>
+          <h3>一覧</h3>
+        </div>
+        <div class="muted" id="result-count">-- 件</div>
+      </div>
+
+      <div id="beer-grid" class="beer-card-grid"></div>
+    </section>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/beers.js"></script>
+</body>
+</html>
